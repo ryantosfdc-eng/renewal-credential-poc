@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clergy Renewal Agent — MVP v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=JetBrains+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --paper: #faf7f0;
+    --ink: #1a1816;
+    --ink-soft: #5a544a;
+    --ink-faint: #8a8275;
+    --accent: #7d4d2f;
+    --accent-deep: #5a3520;
+    --gold: #b08a3e;
+    --green: #4a6b3a;
+    --rule: #d8d0c0;
+    --user-bubble: #2c2620;
+    --user-ink: #faf7f0;
+    --agent-bubble: #ffffff;
+    --tool-bg: #2c2620;
+    --tool-ink: #b8a888;
+    --decl-bg: #f0ebde;
+    --decl-border: #b08a3e;
+    --shadow: 0 1px 0 rgba(26, 24, 22, 0.04), 0 8px 24px -8px rgba(26, 24, 22, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    font-family: 'Inter Tight', sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(176, 138, 62, 0.04) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(125, 77, 47, 0.03) 0%, transparent 50%);
+  }
+
+  .app {
+    display: grid;
+    grid-template-columns: 340px 1fr 340px;
+    height: 100vh;
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+
+  /* ─── LEFT SIDEBAR ─── */
+  .sidebar {
+    background: var(--paper);
+    border-right: 1px solid var(--rule);
+    padding: 32px 28px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  .brand {
+    font-family: 'Fraunces', serif;
+    font-weight: 400;
+    font-size: 19px;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 24px;
+  }
+
+  .brand em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .brand-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 32px;
+  }
+
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .contact-card {
+    margin-bottom: 28px;
+  }
+
+  .contact-name {
+    font-family: 'Fraunces', serif;
+    font-size: 19px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-bottom: 2px;
+  }
+
+  .contact-title {
+    font-size: 12px;
+    color: var(--ink-faint);
+    margin-bottom: 12px;
+    font-style: italic;
+  }
+
+  .contact-field {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 5px 0;
+    color: var(--ink-soft);
+  }
+
+  .contact-field .label {
+    color: var(--ink-faint);
+  }
+
+  .contact-field .value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink);
+  }
+
+  .renewal-card {
+    background: linear-gradient(135deg, #2c2620 0%, #1a1816 100%);
+    color: var(--paper);
+    padding: 18px;
+    border-radius: 2px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .renewal-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--accent), var(--gold));
+  }
+
+  .renewal-card .pill {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .renewal-card .credential {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .renewal-card .term {
+    font-size: 12px;
+    color: var(--tool-ink);
+    margin-bottom: 14px;
+  }
+
+  .renewal-card .fee-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 12px;
+    color: var(--ink-faint);
+  }
+
+  .renewal-card .fee-row.total {
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid rgba(184, 168, 136, 0.2);
+    color: var(--paper);
+    font-weight: 500;
+    font-size: 14px;
+  }
+
+  .renewal-card .fee-row .amt {
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .scenario-controls {
+    margin-top: auto;
+  }
+
+  .scenario-btn {
+    width: 100%;
+    background: transparent;
+    border: 1px solid var(--rule);
+    padding: 9px 11px;
+    text-align: left;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    margin-bottom: 6px;
+    transition: all 0.15s;
+  }
+
+  .scenario-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* ─── CENTER CHAT ─── */
+  .chat-area {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    position: relative;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .chat-header {
+    padding: 18px 36px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .chat-title {
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .chat-title em {
+    color: var(--ink-faint);
+    font-weight: 400;
+  }
+
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .messages {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 28px 36px;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 6px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
+
+  .channel-banner {
+    text-align: center;
+    margin: 0 auto 24px;
+    max-width: 480px;
+    padding: 12px 16px;
+    background: var(--paper);
+    border: 1px dashed var(--rule);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 0.05em;
+  }
+
+  .channel-banner strong {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .message {
+    margin-bottom: 14px;
+    display: flex;
+    animation: slideUp 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.agent { justify-content: flex-start; }
+  .message.user { justify-content: flex-end; }
+
+  .bubble {
+    max-width: 75%;
+    padding: 14px 18px;
+    font-size: 15px;
+    line-height: 1.55;
+    position: relative;
+  }
+
+  .agent .bubble {
+    background: var(--agent-bubble);
+    color: var(--ink);
+    border-radius: 2px 16px 16px 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .user .bubble {
+    background: var(--user-bubble);
+    color: var(--user-ink);
+    border-radius: 16px 2px 16px 16px;
+  }
+
+  .bubble .speaker {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .user .bubble .speaker {
+    color: var(--tool-ink);
+  }
+
+  /* Declaration cards in chat */
+  .declaration-card {
+    max-width: 75%;
+    background: var(--decl-bg);
+    border-left: 3px solid var(--decl-border);
+    padding: 16px 20px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+    animation: slideUp 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .declaration-card .decl-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  .declaration-card .decl-title {
+    font-family: 'Fraunces', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .declaration-card .decl-body {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+
+  .declaration-card .decl-prompt {
+    font-size: 13px;
+    color: var(--accent-deep);
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .tool-call {
+    margin: 10px 0;
+    padding: 14px 18px;
+    background: var(--tool-bg);
+    color: var(--tool-ink);
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.6;
+    max-width: 75%;
+    animation: slideUp 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+    border-left: 2px solid var(--gold);
+  }
+
+  .tool-call .tool-header {
+    display: flex;
+    justify-content: space-between;
+    color: var(--gold);
+    margin-bottom: 8px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  .tool-call .tool-arrow {
+    color: var(--ink-faint);
+  }
+
+  .tool-call pre {
+    color: var(--paper);
+    font-size: 10.5px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .tool-call .tool-result {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(184, 168, 136, 0.2);
+  }
+
+  /* ─── Salesforce activity log (right sidebar) ─── */
+  .sf-log {
+    background: var(--tool-bg);
+    border-radius: 2px;
+    padding: 8px;
+    max-height: 340px;
+    overflow-y: auto;
+    border-left: 2px solid var(--gold);
+  }
+
+  .sf-log::-webkit-scrollbar { width: 4px; }
+  .sf-log::-webkit-scrollbar-track { background: transparent; }
+  .sf-log::-webkit-scrollbar-thumb { background: rgba(184, 168, 136, 0.3); border-radius: 2px; }
+
+  .sf-log-empty {
+    color: var(--ink-faint);
+    font-style: italic;
+    font-size: 11px;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .sf-entry {
+    padding: 10px 10px;
+    border-bottom: 1px solid rgba(184, 168, 136, 0.12);
+    font-family: 'JetBrains Mono', monospace;
+    animation: slideUp 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .sf-entry:hover {
+    background: rgba(184, 168, 136, 0.05);
+  }
+
+  .sf-entry:last-child {
+    border-bottom: none;
+  }
+
+  .sf-entry .sf-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+
+  .sf-entry .sf-name {
+    color: var(--gold);
+    font-weight: 500;
+    font-size: 11px;
+    word-break: break-word;
+  }
+
+  .sf-entry .sf-time {
+    color: var(--ink-faint);
+    font-size: 9px;
+    flex-shrink: 0;
+  }
+
+  .sf-entry .sf-summary {
+    color: var(--tool-ink);
+    font-size: 10px;
+    margin-top: 3px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .sf-entry .sf-detail {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(184, 168, 136, 0.15);
+    display: none;
+  }
+
+  .sf-entry.expanded .sf-detail {
+    display: block;
+  }
+
+  .sf-entry .sf-detail pre {
+    color: var(--paper);
+    font-size: 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    margin: 4px 0;
+    line-height: 1.5;
+  }
+
+  .sf-entry .sf-detail .sf-label {
+    color: var(--gold);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 6px;
+  }
+
+  .otp-digit {
+    display: inline-block;
+    padding: 4px 8px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+    font-size: 14px;
+    border-radius: 2px;
+    margin: 0 1px;
+  }
+
+  .typing {
+    display: flex;
+    gap: 4px;
+    padding: 14px 18px;
+    background: var(--agent-bubble);
+    border-radius: 2px 16px 16px 16px;
+    width: fit-content;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-faint);
+    animation: bounce 1.4s infinite;
+  }
+
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .input-area {
+    padding: 18px 36px 28px;
+    background: var(--paper);
+    border-top: 1px solid var(--rule);
+    flex-shrink: 0;
+  }
+
+  .input-wrap {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    padding: 12px 16px;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--ink);
+  }
+
+  .input-area textarea {
+    flex: 1;
+    border: none;
+    background: transparent;
+    resize: none;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+    max-height: 100px;
+    min-height: 24px;
+    line-height: 1.5;
+  }
+
+  .input-area textarea::placeholder {
+    color: var(--ink-faint);
+  }
+
+  .send-btn {
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .send-btn:hover {
+    background: var(--accent);
+    transform: translateX(2px);
+  }
+
+  .quick-replies {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .quick-reply {
+    background: transparent;
+    border: 1px solid var(--rule);
+    padding: 6px 12px;
+    border-radius: 100px;
+    font-family: 'Inter Tight', sans-serif;
+    font-size: 12px;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .quick-reply:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* ─── RIGHT SIDEBAR ─── */
+  .inspector {
+    background: var(--paper);
+    border-left: 1px solid var(--rule);
+    padding: 28px 24px;
+    overflow-y: auto;
+    height: 100vh;
+  }
+
+  .state-section {
+    margin-bottom: 24px;
+  }
+
+  .stage-list {
+    list-style: none;
+  }
+
+  .stage-item {
+    padding: 6px 0 6px 22px;
+    position: relative;
+    font-size: 12px;
+    color: var(--ink-faint);
+    transition: color 0.3s;
+  }
+
+  .stage-item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 11px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    transition: all 0.3s;
+  }
+
+  .stage-item.done {
+    color: var(--ink);
+  }
+
+  .stage-item.done::before {
+    background: var(--green);
+    border-color: var(--green);
+  }
+
+  .stage-item.active {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .stage-item.active::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(125, 77, 47, 0.2);
+  }
+
+  .stage-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 19px;
+    bottom: -2px;
+    width: 1px;
+    background: var(--rule);
+  }
+
+  .declarations-tracker {
+    background: var(--bg);
+    border-radius: 2px;
+    padding: 12px;
+  }
+
+  .decl-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 0;
+    font-size: 11px;
+    border-bottom: 1px dashed var(--rule);
+  }
+
+  .decl-row:last-child { border-bottom: none; }
+
+  .decl-row .decl-name {
+    color: var(--ink-soft);
+    flex: 1;
+  }
+
+  .decl-row .decl-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-faint);
+  }
+
+  .decl-row.signed .decl-status {
+    color: var(--green);
+  }
+
+  .decl-row.signed .decl-name {
+    color: var(--ink);
+  }
+
+  .decl-row.refused .decl-status {
+    color: #a83232;
+  }
+
+  .state-item {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .state-item:last-child { border-bottom: none; }
+
+  .state-key {
+    color: var(--ink-soft);
+  }
+
+  .state-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink);
+  }
+
+  .state-value.bool-true {
+    color: var(--green);
+  }
+
+  .state-value.bool-false {
+    color: var(--ink-faint);
+  }
+
+  .note {
+    margin-top: 14px;
+    padding: 12px;
+    background: var(--bg);
+    border-left: 2px solid var(--gold);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- LEFT: Salesforce context -->
+  <aside class="sidebar">
+    <div class="brand">Annual Foursquare<em>·</em>Credential Renewals</div>
+    <div class="brand-sub" style="display:none;"></div>
+
+    <div class="contact-card">
+      <div class="section-label">Contact</div>
+      <div class="contact-name">Rev. Daniel Okafor</div>
+      <div class="contact-title">Ordained Minister · 14 years</div>
+      <div class="contact-field">
+        <span class="label">Contact ID</span>
+        <span class="value">003Hb00000Nq2Pa</span>
+      </div>
+      <div class="contact-field">
+        <span class="label">Email</span>
+        <span class="value">d.okafor@…</span>
+      </div>
+      <div class="contact-field">
+        <span class="label">Phone</span>
+        <span class="value">+1 416 555 0142</span>
+      </div>
+      <div class="contact-field">
+        <span class="label">Affiliated church</span>
+        <span class="value">Foursquare Test Church</span>
+      </div>
+    </div>
+
+    <div class="renewal-card">
+      <span class="pill">Renewal__c · #4421</span>
+      <div class="credential">Annual Credential Renewal</div>
+      <div class="term">2026 cycle · stage: Started</div>
+      <div class="fee-row">
+        <span>Base renewal fee</span>
+        <span class="amt">$185.00</span>
+      </div>
+      <div class="fee-row">
+        <span>Foursquare association fee</span>
+        <span class="amt">$60.00</span>
+      </div>
+      <div class="fee-row total">
+        <span>Total due</span>
+        <span class="amt">$245.00</span>
+      </div>
+    </div>
+
+    <div class="scenario-controls">
+      <div class="section-label">Try a scenario</div>
+      <button class="scenario-btn" onclick="resetTo('happy_self')">→ Self-pay (happy path)</button>
+      <button class="scenario-btn" onclick="resetTo('church_pays')">→ Church will pay</button>
+      <button class="scenario-btn" onclick="resetTo('decline_attest')">→ Refuses a declaration</button>
+      <button class="scenario-btn" onclick="resetTo('start')">⟲ Reset conversation</button>
+    </div>
+  </aside>
+
+  <!-- CENTER: Chat -->
+  <main class="chat-area">
+    <header class="chat-header">
+      <div class="chat-title">Renewal conversation <em>· thread #t_8821</em></div>
+      <div class="status">
+        <span class="status-dot"></span>
+        Agent online
+      </div>
+    </header>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="input" rows="1" placeholder="Type as Rev. Okafor…" onkeydown="handleKey(event)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMessage()" aria-label="Send">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M1 7L13 7M13 7L7 1M13 7L7 13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="quick-replies" id="quick-replies"></div>
+    </div>
+  </main>
+
+  <!-- RIGHT: Agent state inspector -->
+  <aside class="inspector">
+    <div class="state-section">
+      <div class="section-label" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Salesforce activity</span>
+        <span id="tool-count" style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--gold);letter-spacing:0;text-transform:none;">0 calls</span>
+      </div>
+      <div class="sf-log" id="sf-log">
+        <div class="sf-log-empty">No calls yet — start the conversation.</div>
+      </div>
+    </div>
+
+    <div class="state-section">
+      <div class="section-label">Flow stages</div>
+      <ul class="stage-list" id="stage-list">
+        <li class="stage-item" data-stage="greet">1. Greet & identify</li>
+        <li class="stage-item" data-stage="verify">2. Verify (OTP)</li>
+        <li class="stage-item" data-stage="language">3. Language preference</li>
+        <li class="stage-item" data-stage="lookup">4. Renewal lookup</li>
+        <li class="stage-item" data-stage="demographics">5. Demographics check</li>
+        <li class="stage-item" data-stage="declarations">6. Declarations (×6)</li>
+        <li class="stage-item" data-stage="fees">7. Fee review</li>
+        <li class="stage-item" data-stage="payor">8. Payor selection</li>
+        <li class="stage-item" data-stage="payment">9. Payment / notify</li>
+        <li class="stage-item" data-stage="complete">10. Confirmation</li>
+      </ul>
+    </div>
+
+    <div class="state-section">
+      <div class="section-label">Declarations</div>
+      <div class="declarations-tracker" id="decl-tracker">
+        <div class="decl-row" data-decl="ChildYouthProt">
+          <span class="decl-name">Child/Youth protection</span>
+          <span class="decl-status">pending</span>
+        </div>
+        <div class="decl-row" data-decl="MinCodeEth">
+          <span class="decl-name">Minister's code of ethics</span>
+          <span class="decl-status">pending</span>
+        </div>
+        <div class="decl-row" data-decl="ClergMiscond">
+          <span class="decl-name">Clergy misconduct</span>
+          <span class="decl-status">pending</span>
+        </div>
+        <div class="decl-row" data-decl="HRCMprov">
+          <span class="decl-name">HRCM provisions</span>
+          <span class="decl-status">pending</span>
+        </div>
+        <div class="decl-row" data-decl="HealthLead">
+          <span class="decl-name">Health leadership</span>
+          <span class="decl-status">pending</span>
+        </div>
+        <div class="decl-row" data-decl="Whistleblow">
+          <span class="decl-name">Whistleblower</span>
+          <span class="decl-status">pending</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="state-section">
+      <div class="section-label">Agent state</div>
+      <div class="state-item">
+        <span class="state-key">verified</span>
+        <span class="state-value bool-false" id="s-verified">false</span>
+      </div>
+      <div class="state-item">
+        <span class="state-key">language</span>
+        <span class="state-value" id="s-lang">—</span>
+      </div>
+      <div class="state-item">
+        <span class="state-key">payor</span>
+        <span class="state-value" id="s-payor">—</span>
+      </div>
+      <div class="state-item">
+        <span class="state-key">renewal_stage</span>
+        <span class="state-value" id="s-stage">Started</span>
+      </div>
+    </div>
+
+    <div class="state-section">
+      <p class="note">
+        Each declaration is logged separately to <code>Renewal_Declaration__c</code> with contact_id, timestamp, and response — giving you a per‑item audit trail.
+      </p>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// MOCKED SALESFORCE DATA
+// ─────────────────────────────────────────
+const SF = {
+  contact: {
+    id: '003Hb00000Nq2Pa',
+    name: 'Rev. Daniel Okafor',
+    firstName: 'Daniel',
+    email: 'd.okafor@foursquaretest.example',
+    phone: '+14165550142',
+    affiliatedAccount: { id: '001Hb00000ABCxx', name: 'Foursquare Test Church' }
+  },
+  renewal: {
+    id: 'a0H4x000005Yp2k',
+    stage: 'Started',
+    cycleYear: 2026,
+    fees: { base: 185.00, association: 60.00, total: 245.00 }
+  },
+  paymentMethod: { brand: 'Visa', last4: '4242', expiry: '08/27' },
+  churchApprovers: [
+    { name: 'Margaret Chen', role: 'Board Treasurer', email: 'treasurer@foursquaretest.example' },
+    { name: 'James Walsh', role: 'Senior Pastor', email: 'pastor@foursquaretest.example' }
+  ]
+};
+
+// 6 declarations from the spec
+const DECLARATIONS = [
+  {
+    key: 'ChildYouthProt',
+    title: 'Children & Youth Protection',
+    text: 'I have read and agree to abide by the denomination\'s Children and Youth Protection Policy, including required training, background checks, and reporting obligations.',
+    prompt: 'Do you affirm and agree to this policy?'
+  },
+  {
+    key: 'MinCodeEth',
+    title: "Minister's Code of Ethics",
+    text: 'I have read and agree to uphold the Minister\'s Code of Ethics governing personal conduct, financial integrity, confidentiality, and pastoral relationships.',
+    prompt: 'Do you affirm and agree to this code?'
+  },
+  {
+    key: 'ClergMiscond',
+    title: 'Clergy Misconduct Disclosure',
+    text: 'I declare that I have not been the subject of any clergy misconduct allegation, investigation, or finding in the past year that I have not already disclosed to the credentialing committee.',
+    prompt: 'Do you affirm this declaration?'
+  },
+  {
+    key: 'HRCMprov',
+    title: 'HRCM Provisions',
+    text: 'I agree to abide by the provisions of the Human Resources and Credentialing Manual, including continuing education requirements and submission to credentialing committee oversight.',
+    prompt: 'Do you affirm and agree to these provisions?'
+  },
+  {
+    key: 'HealthLead',
+    title: 'Healthy Leadership',
+    text: 'I commit to practices of healthy leadership including sabbath rest, ongoing spiritual formation, accountability relationships, and care for personal and family wellbeing.',
+    prompt: 'Do you affirm this commitment?'
+  },
+  {
+    key: 'Whistleblow',
+    title: 'Whistleblower Acknowledgment',
+    text: 'I acknowledge the denomination\'s Whistleblower Policy and my obligation to report any suspected fraud, misconduct, or policy violation in good faith without retaliation against the reporter.',
+    prompt: 'Do you affirm this acknowledgment?'
+  }
+];
+
+// ─────────────────────────────────────────
+// AGENT STATE
+// ─────────────────────────────────────────
+let state = {};
+
+function freshState() {
+  return {
+    stage: 'greet',
+    contact_id: null,
+    verified: false,
+    otp_sent: null,
+    otp_attempts: 0,
+    language: null,
+    demographics_confirmed: false,
+    declarations: {}, // key -> { response: 'agreed'|'refused', timestamp }
+    currentDeclIdx: 0,
+    declarationsStarted: false,
+    fees_acknowledged: false,
+    payor: null, // 'self' | 'church'
+    church_account_id: null,
+    payment_confirmed: false,
+    charge_executed: false,
+    church_notified: false,
+    awaiting: null
+  };
+}
+
+// ─────────────────────────────────────────
+// AGENT BEHAVIOUR
+// ─────────────────────────────────────────
+
+function agentRespond(userText) {
+  const t = userText.toLowerCase().trim();
+  const isYes = /^(yes|y|yeah|yep|sure|ok|okay|confirm|agree|i agree|i affirm|affirm|i do|correct|that's right|right)$/i.test(t.trim()) || t.includes('yes') || t.includes('agree') || t.includes('affirm');
+  const isNo = /^(no|n|nope|refuse|decline|cannot|can't)$/i.test(t.trim()) || (t.startsWith('no') && !t.includes('not sure')) || t.includes('cannot') || t.includes('refuse');
+
+  // STAGE 1: GREET
+  if (state.stage === 'greet') {
+    state.contact_id = SF.contact.id;
+    setStage('verify');
+    state.awaiting = 'otp_request';
+    return [
+      { type: 'agent', text: `Thanks, Rev. Okafor. Before I pull up your renewal, I need to verify it's you — for your security and to protect the records.` },
+      { type: 'agent', text: `I'll send a 6-digit code to your email on file. Want me to send it now?`, quickReplies: ['Yes, send it', 'Use a different method'] }
+    ];
+  }
+
+  // STAGE 2: VERIFY
+  if (state.stage === 'verify') {
+    if (state.awaiting === 'otp_request') {
+      if (isYes || t.includes('send') || t.includes('email')) {
+        state.otp_sent = '739204';
+        state.awaiting = 'otp_code';
+        return [
+          { type: 'tool', name: 'send_otp', input: { contact_id: SF.contact.id, channel: 'email' }, output: { sent: true, expires_in: 300 } },
+          { type: 'agent', text: `Sent. Check your email — it'll arrive in a few seconds. What's the code?`, hint: `(Demo code: <span class="otp-digit">7</span><span class="otp-digit">3</span><span class="otp-digit">9</span><span class="otp-digit">2</span><span class="otp-digit">0</span><span class="otp-digit">4</span>)` }
+        ];
+      }
+      return [{ type: 'agent', text: `No problem. I can also send by SMS to the number ending in 0142. Should I do that instead?`, quickReplies: ['Yes, SMS', 'Email is fine'] }];
+    }
+
+    if (state.awaiting === 'otp_code') {
+      const code = t.replace(/\D/g, '');
+      if (code === state.otp_sent) {
+        state.verified = true;
+        setStage('language');
+        state.awaiting = 'language';
+        return [
+          { type: 'tool', name: 'verify_otp', input: { contact_id: SF.contact.id, code: '******' }, output: { verified: true } },
+          { type: 'agent', text: `Verified — thank you.` },
+          { type: 'agent', text: `Quick preference: would you like to continue in English or Spanish? ¿Prefiere continuar en inglés o español?`, quickReplies: ['English', 'Español'] }
+        ];
+      }
+      state.otp_attempts++;
+      if (state.otp_attempts >= 3) {
+        return [{ type: 'agent', text: `That's three incorrect codes. For your security, I'm pausing this session. Please request a fresh code or call the conference office at 1-800-555-0100.` }];
+      }
+      return [{ type: 'agent', text: `That doesn't match. Try again — the code is 6 digits.` }];
+    }
+  }
+
+  // STAGE 3: LANGUAGE
+  if (state.stage === 'language') {
+    if (t.includes('españ') || t.includes('spanish') || t.includes('espa')) {
+      state.language = 'es';
+    } else {
+      state.language = 'en';
+    }
+    document.getElementById('s-lang').textContent = state.language;
+    setStage('lookup');
+
+    return [
+      { type: 'tool', name: 'set_contact_language', input: { contact_id: SF.contact.id, language: state.language }, output: { updated: true } },
+      { type: 'tool', name: 'get_active_renewal', input: { contact_id: SF.contact.id }, output: { id: SF.renewal.id, cycle: 2026, stage: 'Started', fees_calculated: false } },
+      { type: 'agent', text: `Got it. I've pulled up your <strong>2026 credential renewal</strong>. It's not paid yet, so let's walk through it together. It'll take about 5 minutes.` },
+      { type: 'agent', text: `Here's what we need to do, in order: confirm your contact details, walk through six declarations and attestations, then handle the renewal fee. Ready to start?`, quickReplies: ["Yes, let's begin", 'How long will this take?'] }
+    ];
+  }
+
+  // STAGE 4: LOOKUP → DEMOGRAPHICS
+  if (state.stage === 'lookup') {
+    if (t.includes('long') || t.includes('time')) {
+      return [{ type: 'agent', text: `About 5 minutes if everything looks good. You can pause anytime — your progress saves automatically. Ready to start?`, quickReplies: ["Yes, let's go"] }];
+    }
+    setStage('demographics');
+    state.awaiting = 'demographics_confirm';
+    return [
+      { type: 'tool', name: 'get_contact_demographics', input: { contact_id: SF.contact.id }, output: { email: 'd.okafor@foursquaretest.example', phone: '+14165550142', mailing_address: '47 Pine St, Toronto ON M4K 1A1', affiliated_church: 'Foursquare Test Church' } },
+      { type: 'agent', text: `First, let me confirm your contact info on file:<br><br>📧 <strong>Email:</strong> d.okafor@foursquaretest.example<br>📱 <strong>Phone:</strong> +1 416 555 0142<br>🏠 <strong>Mailing:</strong> 47 Pine St, Toronto ON M4K 1A1<br>⛪ <strong>Church:</strong> Foursquare Test Church` },
+      { type: 'agent', text: `Is all of that still correct?`, quickReplies: ['Yes, all correct', 'Phone has changed', 'Address has changed'] }
+    ];
+  }
+
+  // STAGE 5: DEMOGRAPHICS
+  if (state.stage === 'demographics') {
+    if (isYes || t.includes('correct') || t.includes('all good')) {
+      state.demographics_confirmed = true;
+      setStage('declarations');
+      state.currentDeclIdx = 0;
+      return [
+        { type: 'tool', name: 'confirm_demographics', input: { contact_id: SF.contact.id, confirmed: true }, output: { updated: true } },
+        { type: 'agent', text: `Perfect. Now the most important part — six declarations the credentialing committee requires you to read and affirm. I'll walk through them one at a time. You can say "yes" or "I agree" to affirm each, or "no" if you can't.` },
+        { type: 'agent', text: `Ready for the first one?`, quickReplies: ["Yes, let's start", 'Tell me more first'] }
+      ];
+    }
+    if (t.includes('phone') || t.includes('address') || t.includes('change') || isNo) {
+      return [
+        { type: 'agent', text: `No problem — for security, demographic changes happen in our portal. I'll text you a secure link. Once you've updated, just reply DONE and we'll continue right here.` },
+        { type: 'tool', name: 'send_demographics_update_link', input: { contact_id: SF.contact.id, channel: 'sms' }, output: { link_sent: true } },
+        { type: 'agent', text: `Sent. Take your time.` }
+      ];
+    }
+    if (t.includes('done')) {
+      state.demographics_confirmed = true;
+      setStage('declarations');
+      state.currentDeclIdx = 0;
+      state.declarationsStarted = true;
+      return presentDeclaration();
+    }
+    return [{ type: 'agent', text: `Should I treat that as confirmed, or do you need to update something?`, quickReplies: ['All correct', 'Need to update'] }];
+  }
+
+  // STAGE 6: DECLARATIONS — 6 in a row
+  if (state.stage === 'declarations') {
+    // First entry into declarations: user said "ready/start" — present the first one.
+    // Use declarationsStarted flag (not data map) to distinguish from later "I agree" responses.
+    if (!state.declarationsStarted) {
+      if (t.includes('tell me more') || t.includes('what')) {
+        return [{ type: 'agent', text: `Each declaration is a short statement of policy or commitment from the credentialing manual. I'll show you the full text, then ask if you agree. Your responses are logged individually to your renewal record. Ready?`, quickReplies: ["Yes, start"] }];
+      }
+      // Anything else (yes / ready / start / let's go / etc.) → kick off the first declaration
+      state.declarationsStarted = true;
+      return presentDeclaration();
+    }
+
+    // Response to the currently presented declaration
+    const decl = DECLARATIONS[state.currentDeclIdx];
+    if (!decl) return advanceToFees();
+
+    if (isYes) {
+      state.declarations[decl.key] = { response: 'agreed', timestamp: new Date().toISOString() };
+      updateDeclTracker(decl.key, 'signed');
+
+      const responses = [
+        { type: 'tool', name: 'record_declaration', input: { contact_id: SF.contact.id, renewal_id: SF.renewal.id, declaration: decl.key, response: 'agreed', signed_at: new Date().toISOString() }, output: { recorded: true, declaration_id: `decl_${decl.key.toLowerCase()}_${Date.now().toString().slice(-6)}` } }
+      ];
+
+      state.currentDeclIdx++;
+      if (state.currentDeclIdx < DECLARATIONS.length) {
+        const acks = ['Recorded. Next one:', 'Thank you. Next:', 'Got it. Moving on:', 'Affirmed and logged. Next:', 'Recorded.'];
+        responses.push({ type: 'agent', text: acks[state.currentDeclIdx % acks.length] });
+        const declCard = DECLARATIONS[state.currentDeclIdx];
+        responses.push({ type: 'declaration', num: state.currentDeclIdx + 1, total: DECLARATIONS.length, title: declCard.title, body: declCard.text, prompt: declCard.prompt });
+        responses.push({ type: 'agent', text: declCard.prompt, quickReplies: ['I agree', 'I cannot affirm this'] });
+      } else {
+        // All 6 done
+        return [...responses, ...advanceToFees()];
+      }
+      return responses;
+    }
+
+    if (isNo || t.includes('cannot') || t.includes('not agree')) {
+      state.declarations[decl.key] = { response: 'refused', timestamp: new Date().toISOString() };
+      updateDeclTracker(decl.key, 'refused');
+      setStage('halted');
+      return [
+        { type: 'tool', name: 'record_declaration', input: { contact_id: SF.contact.id, renewal_id: SF.renewal.id, declaration: decl.key, response: 'refused' }, output: { recorded: true } },
+        { type: 'tool', name: 'flag_renewal_for_review', input: { renewal_id: SF.renewal.id, reason: `Contact unable to affirm: ${decl.title}`, severity: 'high' }, output: { flagged: true, assigned_to: 'Credentialing Committee' } },
+        { type: 'agent', text: `Understood. I've recorded that you're unable to affirm "${decl.title}" and flagged this for the Credentialing Committee. Someone will reach out within 2 business days to discuss next steps. No fees will be charged at this time.` },
+        { type: 'agent', text: `If there's been a misunderstanding or you'd like to add context, you can type a note below and I'll attach it to the record.` }
+      ];
+    }
+
+    return [{ type: 'agent', text: `I need an explicit "I agree" or "I cannot affirm" for each declaration. Which is it for "${decl.title}"?`, quickReplies: ['I agree', 'I cannot affirm this'] }];
+  }
+
+  // STAGE 7: FEES
+  if (state.stage === 'fees') {
+    if (isYes || t.includes('correct') || t.includes('looks right') || t.includes('proceed')) {
+      state.fees_acknowledged = true;
+      setStage('payor');
+      return [
+        { type: 'agent', text: `Now, who will be paying this renewal? You can pay personally, or your affiliated church (Foursquare Test Church) can be billed.`, quickReplies: ['I will pay personally', 'My church will pay', 'What\'s the difference?'] }
+      ];
+    }
+    if (t.includes('difference') || t.includes('explain')) {
+      return [{ type: 'agent', text: `If you pay personally, we charge your card now and your renewal is complete today. If your church pays, I notify the board treasurer and senior pastor with an invoice, and your renewal stays in "Pending Payment" status until they pay (usually within 2 weeks). Either way, your declarations are already locked in.`, quickReplies: ['I\'ll pay personally', 'My church will pay'] }];
+    }
+    return [{ type: 'agent', text: `Just confirm you've reviewed the fees and we'll move on. Does $245 look right?`, quickReplies: ['Yes, proceed', 'Wait, I have a question'] }];
+  }
+
+  // STAGE 8: PAYOR
+  if (state.stage === 'payor') {
+    if (t.includes('personal') || t.includes('i\'ll pay') || t.includes('i will pay') || t.includes('myself') || t.includes('me')) {
+      state.payor = 'self';
+      document.getElementById('s-payor').textContent = 'self';
+      setStage('payment');
+      state.awaiting = 'final_confirm';
+      return [
+        { type: 'tool', name: 'set_renewal_payor', input: { renewal_id: SF.renewal.id, payor_type: 'individual', contact_id: SF.contact.id }, output: { updated: true } },
+        { type: 'tool', name: 'get_payment_method', input: { contact_id: SF.contact.id }, output: { brand: 'Visa', last4: '4242', expiry: '08/27' } },
+        { type: 'agent', text: `Got it. I'll charge <strong>$245.00 USD</strong> to your <strong>Visa ending in 4242</strong>. Reply <strong>CONFIRM</strong> to proceed, or "stop" if you've changed your mind.`, quickReplies: ['CONFIRM', 'Use different card', 'Stop'] }
+      ];
+    }
+    if (t.includes('church') || t.includes('grace') || t.includes('my church')) {
+      state.payor = 'church';
+      state.church_account_id = SF.contact.affiliatedAccount.id;
+      document.getElementById('s-payor').textContent = 'church';
+      setStage('payment');
+      return [
+        { type: 'agent', text: `Thanks — I'll route this to <strong>Foursquare Test Church</strong>. Let me set that up.` },
+        { type: 'tool', name: 'set_renewal_payor', input: { renewal_id: SF.renewal.id, payor_type: 'church', church_account_id: SF.contact.affiliatedAccount.id }, output: { updated: true, opportunity_created: true, opportunity_id: '006Hb00000Xyz44' } },
+        { type: 'tool', name: 'get_church_approvers', input: { account_id: SF.contact.affiliatedAccount.id }, output: { approvers: [{ name: 'Margaret Chen', role: 'Board Treasurer', email: 'treasurer@foursquaretest.example' }, { name: 'James Walsh', role: 'Senior Pastor', email: 'pastor@foursquaretest.example' }] } },
+        { type: 'tool', name: 'notify_church_approvers', input: { account_id: SF.contact.affiliatedAccount.id, renewal_id: SF.renewal.id, opportunity_id: '006Hb00000Xyz44', amount: 245.00, contact_name: 'Rev. Daniel Okafor' }, output: { emails_sent: 2, recipients: ['treasurer@foursquaretest.example', 'pastor@foursquaretest.example'] } },
+        { type: 'tool', name: 'update_renewal_stage', input: { renewal_id: SF.renewal.id, stage: 'Pending Church Payment' }, output: { updated: true } }
+      ];
+    }
+    return [{ type: 'agent', text: `Personally or your church?`, quickReplies: ['Personally', 'Church'] }];
+  }
+
+  // STAGE 9: PAYMENT
+  if (state.stage === 'payment') {
+    if (state.payor === 'self') {
+      if (t.includes('confirm') || t === 'yes') {
+        state.payment_confirmed = true;
+        state.charge_executed = true;
+        setStage('complete');
+        document.getElementById('s-stage').textContent = 'Paid';
+        const responses = [
+          { type: 'agent', text: `Processing — one moment.` },
+          { type: 'tool', name: 'charge_renewal', input: { renewal_id: SF.renewal.id, contact_id: SF.contact.id, amount: 245.00, expected_last4: '4242', idempotency_key: `ren_${SF.renewal.id}` }, output: { charge_id: 'ch_3PQz8x2A', status: 'succeeded', amount_charged: 245.00 } },
+          { type: 'tool', name: 'update_renewal_stage', input: { renewal_id: SF.renewal.id, stage: 'Paid' }, output: { updated: true } },
+          { type: 'tool', name: 'send_receipt', input: { contact_id: SF.contact.id, charge_id: 'ch_3PQz8x2A' }, output: { sent: true } },
+          { type: 'agent', text: `<strong>Done.</strong> Your 2026 credential renewal is complete and paid in full. A receipt and your updated credential certificate are on their way to d.okafor@foursquaretest.example. Thanks for your ministry, Daniel — and have a great day.` }
+        ];
+        return responses;
+      }
+      if (t.includes('different') || t.includes('change') || t.includes('update')) {
+        return [
+          { type: 'agent', text: `For security, card updates happen on our secure portal. I'll text you a link now. Reply DONE once you've updated and I'll process the renewal.` },
+          { type: 'tool', name: 'send_payment_update_link', input: { contact_id: SF.contact.id }, output: { link_sent: true } }
+        ];
+      }
+      if (t.includes('stop') || isNo) {
+        return [{ type: 'agent', text: `No charge made. Your declarations are saved. When you're ready to pay, just come back to this link. Anything else?` }];
+      }
+      return [{ type: 'agent', text: `Reply <strong>CONFIRM</strong> to charge $245 to your Visa ending 4242, or "stop" to halt.` }];
+    }
+
+    // Church payor — agent's final wrap-up message
+    if (state.payor === 'church') {
+      document.getElementById('s-stage').textContent = 'Pending Church Payment';
+      state.church_notified = true;
+      setStage('complete');
+      return [
+        { type: 'agent', text: `<strong>All set on your end.</strong> Here's what happens next:` },
+        { type: 'agent', text: `1. Margaret Chen (Board Treasurer) and Pastor James Walsh have been emailed an invoice for $245.<br>2. Your renewal is marked <strong>"Pending Church Payment"</strong> — your declarations and demographics are locked in.<br>3. Once the church pays (usually within 2 weeks), your credential renewal completes automatically and you'll get a receipt.<br>4. If the church hasn't paid 7 days before your credential expires, I'll send you a reminder so you can follow up or pay personally.` },
+        { type: 'agent', text: `Thanks for your ministry, Daniel. Anything else I can help with?` }
+      ];
+    }
+  }
+
+  // STAGE 10: COMPLETE / HALTED
+  if (state.stage === 'complete' || state.stage === 'halted') {
+    if (isNo || t.includes('thank') || t.includes('bye') || t.includes('all') || t.includes('nothing')) {
+      return [{ type: 'agent', text: `Take care, Rev. Okafor. Grace and peace.` }];
+    }
+    return [{ type: 'agent', text: `Happy to help with anything else renewal-related, or I can hand you off to the conference office if it's a different question.` }];
+  }
+
+  return [{ type: 'agent', text: `I'm not sure I followed — could you rephrase that?` }];
+}
+
+function presentDeclaration() {
+  const decl = DECLARATIONS[state.currentDeclIdx];
+  return [
+    { type: 'declaration', num: state.currentDeclIdx + 1, total: DECLARATIONS.length, title: decl.title, body: decl.text, prompt: decl.prompt },
+    { type: 'agent', text: decl.prompt, quickReplies: ['I agree', 'I cannot affirm this'] }
+  ];
+}
+
+function advanceToFees() {
+  setStage('fees');
+  return [
+    { type: 'tool', name: 'calculate_renewal_fees', input: { contact_id: SF.contact.id, renewal_id: SF.renewal.id, cycle_year: 2026 }, output: { base_fee: 185.00, foursquare_association_fee: 60.00, total: 245.00, currency: 'USD' } },
+    { type: 'agent', text: `Excellent — all six declarations affirmed and recorded. Now let's review your renewal fees:` },
+    { type: 'agent', text: `<strong>2026 renewal — Rev. Daniel Okafor</strong><br><br>Base renewal fee: $185.00<br>Foursquare association fee: $60.00<br><br><strong>Total: $245.00 USD</strong>` },
+    { type: 'agent', text: `Does that look right?`, quickReplies: ['Yes, proceed', "What's the association fee for?"] }
+  ];
+}
+
+// ─────────────────────────────────────────
+// UI HELPERS
+// ─────────────────────────────────────────
+
+function setStage(stage) {
+  state.stage = stage;
+  const stages = ['greet', 'verify', 'language', 'lookup', 'demographics', 'declarations', 'fees', 'payor', 'payment', 'complete'];
+  const idx = stages.indexOf(stage);
+  document.querySelectorAll('.stage-item').forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    if (i < idx) el.classList.add('done');
+    else if (i === idx) el.classList.add('active');
+  });
+  updateInspector();
+}
+
+function updateInspector() {
+  const v = document.getElementById('s-verified');
+  if (v) {
+    v.textContent = state.verified;
+    v.className = 'state-value ' + (state.verified ? 'bool-true' : 'bool-false');
+  }
+}
+
+function updateDeclTracker(key, status) {
+  const row = document.querySelector(`.decl-row[data-decl="${key}"]`);
+  if (!row) return;
+  row.classList.remove('signed', 'refused');
+  row.classList.add(status);
+  const statusEl = row.querySelector('.decl-status');
+  statusEl.textContent = status === 'signed' ? 'agreed ✓' : status === 'refused' ? 'refused' : 'pending';
+}
+
+function resetDeclTracker() {
+  document.querySelectorAll('.decl-row').forEach(r => {
+    r.classList.remove('signed', 'refused');
+    r.querySelector('.decl-status').textContent = 'pending';
+  });
+}
+
+function summarizeTool(name, input, output) {
+  // Short human-readable summary per tool name
+  const o = output || {};
+  switch (name) {
+    case 'send_otp': return `OTP sent to ${input.channel} · expires in ${o.expires_in}s`;
+    case 'verify_otp': return o.verified ? 'OTP verified ✓' : 'OTP rejected';
+    case 'set_contact_language': return `Language set to ${input.language}`;
+    case 'get_active_renewal': return `Renewal ${o.id} · cycle ${o.cycle} · ${o.stage}`;
+    case 'get_contact_demographics': return `Loaded demographics for ${input.contact_id}`;
+    case 'confirm_demographics': return 'Demographics confirmed';
+    case 'send_demographics_update_link': return `Update link sent via ${input.channel || 'sms'}`;
+    case 'record_declaration': return `${input.declaration}: ${input.response}`;
+    case 'flag_renewal_for_review': return `Flagged · ${input.severity} · ${input.reason}`;
+    case 'calculate_renewal_fees': return `Total $${o.total} ${o.currency}`;
+    case 'set_renewal_payor': return `Payor: ${input.payor_type}${o.opportunity_id ? ' · Opp ' + o.opportunity_id : ''}`;
+    case 'get_payment_method': return `${o.brand} ···· ${o.last4}`;
+    case 'get_church_approvers': return `${(o.approvers || []).length} approvers found`;
+    case 'notify_church_approvers': return `Emailed ${o.emails_sent} approvers · $${input.amount}`;
+    case 'update_renewal_stage': return `Stage → ${input.stage}`;
+    case 'charge_renewal': return `Charged $${o.amount_charged} · ${o.status}`;
+    case 'send_receipt': return 'Receipt emailed';
+    case 'send_payment_update_link': return 'Card update link sent';
+    default: return '';
+  }
+}
+
+let toolCallCount = 0;
+
+function logToolCall(item) {
+  const log = document.getElementById('sf-log');
+  // Clear the empty state on first call
+  const empty = log.querySelector('.sf-log-empty');
+  if (empty) empty.remove();
+
+  toolCallCount++;
+  document.getElementById('tool-count').textContent = `${toolCallCount} call${toolCallCount === 1 ? '' : 's'}`;
+
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+  const entry = document.createElement('div');
+  entry.className = 'sf-entry';
+  entry.innerHTML = `
+    <div class="sf-row">
+      <span class="sf-name">${item.name}</span>
+      <span class="sf-time">${time}</span>
+    </div>
+    <div class="sf-summary">${summarizeTool(item.name, item.input, item.output)}</div>
+    <div class="sf-detail">
+      <div class="sf-label">request</div>
+      <pre>${JSON.stringify(item.input, null, 2)}</pre>
+      <div class="sf-label">response</div>
+      <pre>${JSON.stringify(item.output, null, 2)}</pre>
+    </div>`;
+  entry.onclick = () => entry.classList.toggle('expanded');
+  // Newest at the top
+  log.insertBefore(entry, log.firstChild);
+}
+
+function resetToolLog() {
+  toolCallCount = 0;
+  const log = document.getElementById('sf-log');
+  log.innerHTML = '<div class="sf-log-empty">No calls yet — start the conversation.</div>';
+  document.getElementById('tool-count').textContent = '0 calls';
+}
+
+function appendMessages(items) {
+  items.forEach((item, idx) => {
+    setTimeout(() => {
+      // Tool calls go to the sidebar log, not the chat
+      if (item.type === 'tool') {
+        logToolCall(item);
+        if (idx === items.length - 1) clearQuickReplies();
+        return;
+      }
+
+      const messages = document.getElementById('messages');
+      let el;
+      if (item.type === 'agent') {
+        el = document.createElement('div');
+        el.className = 'message agent';
+        let html = `<div class="bubble"><span class="speaker">Renewal Agent</span>${item.text}`;
+        if (item.hint) html += `<div style="margin-top:8px; font-size:11px; color:var(--ink-faint); font-style:italic;">${item.hint}</div>`;
+        html += `</div>`;
+        el.innerHTML = html;
+      } else if (item.type === 'user') {
+        el = document.createElement('div');
+        el.className = 'message user';
+        el.innerHTML = `<div class="bubble"><span class="speaker">Rev. Okafor</span>${item.text}</div>`;
+      } else if (item.type === 'declaration') {
+        el = document.createElement('div');
+        el.className = 'declaration-card';
+        el.innerHTML = `
+          <div class="decl-num">Declaration ${item.num} of ${item.total}</div>
+          <div class="decl-title">${item.title}</div>
+          <div class="decl-body">${item.body}</div>
+          <div class="decl-prompt">${item.prompt}</div>`;
+      }
+      if (el) {
+        messages.appendChild(el);
+        messages.scrollTop = messages.scrollHeight;
+      }
+
+      // Show quick replies on the last item if applicable
+      if (item.type === 'agent' && idx === items.length - 1 && item.quickReplies) {
+        showQuickReplies(item.quickReplies);
+      } else if (idx === items.length - 1) {
+        clearQuickReplies();
+      }
+    }, idx * 500);
+  });
+}
+
+function showTyping() {
+  const messages = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'typing';
+  el.id = 'typing';
+  el.innerHTML = '<span></span><span></span><span></span>';
+  messages.appendChild(el);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing');
+  if (el) el.remove();
+}
+
+function showQuickReplies(replies) {
+  const wrap = document.getElementById('quick-replies');
+  wrap.innerHTML = '';
+  replies.forEach(r => {
+    const btn = document.createElement('button');
+    btn.className = 'quick-reply';
+    btn.textContent = r;
+    btn.onclick = () => {
+      document.getElementById('input').value = r;
+      sendMessage();
+    };
+    wrap.appendChild(btn);
+  });
+}
+
+function clearQuickReplies() {
+  document.getElementById('quick-replies').innerHTML = '';
+}
+
+function sendMessage() {
+  const input = document.getElementById('input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  input.style.height = 'auto';
+  clearQuickReplies();
+
+  appendMessages([{ type: 'user', text }]);
+
+  setTimeout(() => {
+    showTyping();
+    setTimeout(() => {
+      hideTyping();
+      const responses = agentRespond(text);
+      appendMessages(responses);
+    }, 800);
+  }, 350);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+  const ta = e.target;
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight, 100) + 'px';
+}
+
+// ─────────────────────────────────────────
+// SCENARIOS / RESET
+// ─────────────────────────────────────────
+
+function resetTo(scenario) {
+  state = freshState();
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('s-lang').textContent = '—';
+  document.getElementById('s-payor').textContent = '—';
+  document.getElementById('s-stage').textContent = 'Started';
+  clearQuickReplies();
+  resetDeclTracker();
+  resetToolLog();
+  setStage('greet');
+
+  const banner = document.createElement('div');
+  banner.className = 'channel-banner';
+  banner.innerHTML = `Started via <strong>email link</strong> · auth required before record access`;
+  document.getElementById('messages').appendChild(banner);
+
+  setTimeout(() => {
+    appendMessages([
+      { type: 'agent', text: `Good morning, Rev. Okafor. I'm the FMC renewals assistant — I'm here to help you complete your 2026 credential renewal without having to log in.` },
+      { type: 'agent', text: `Just to start: am I speaking with Rev. Daniel Okafor?`, quickReplies: ["Yes, that's me", "No, wrong person"] }
+    ]);
+  }, 400);
+}
+
+resetTo('start');
+</script>
+</body>
+</html>
